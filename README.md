@@ -1,3 +1,7 @@
+<!-- boardrepo-badge:v1 -->
+[![View on BoardRepo](https://boardrepo.com/badge/github.svg?v=2)](https://boardrepo.com/b/68f0ac23-8440-4abf-8a52-b29ac317bd84?ref=github-readme)
+<!-- /boardrepo-badge:v1 -->
+
 # Macropad
 
 ![3D render of the macropad PCB](PCB/Pictures/image4.png)
