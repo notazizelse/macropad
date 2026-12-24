@@ -23,7 +23,7 @@ import busio
 from kmk.extensions.display import Display, TextEntry
 from kmk.extensions.display.ssd1306 import SSD1306
 from kmk.extensions.media_keys import MediaKeys
-from kmk.extensions.RGB import RGB, AnimationModes
+from kmk.extensions.rgb import RGB, AnimationModes
 from kmk.keys import KC
 from kmk.kmk_keyboard import KMKKeyboard
 from kmk.modules import Module
@@ -41,6 +41,11 @@ keyboard = KMKKeyboard()
 keyboard.col_pins = (board.D0, board.D1, board.D2, board.D3)
 keyboard.row_pins = (board.D6, board.D7, board.D9, board.D10)
 keyboard.diode_orientation = DiodeOrientation.COL2ROW
+
+# Layers must be registered before KC.MO(...) is used in the keymap below.
+keyboard.modules.append(Layers())
+# MediaKeys defines KC.MUTE, KC.VOLU and the rest, so it must be added before the keymap.
+keyboard.extensions.append(MediaKeys())
 
 # Layer 0 has layer keys in the bottom-right, at (row 2, col 3) and (row 3, col 3).
 # Layers 1 and 2 are momentary, held from layer 0.
@@ -64,8 +69,6 @@ layer_2 = [
 ]
 keyboard.keymap = [layer_0, layer_1, layer_2]
 
-keyboard.modules.append(Layers())
-keyboard.extensions.append(MediaKeys())
 
 # 12 SK6812MINI-E on one chain. Upstream brightness is val_limit (0-255).
 rgb = RGB(
@@ -106,6 +109,26 @@ class IdleStatus(Module):
         self.last_text = None
         self.last_layer = None
         self.last_brightness = None
+
+    # KMK's Module base raises NotImplementedError for these hooks, and KMK
+    # silently drops any module whose during_bootup raises. Implement them all.
+    def during_bootup(self, keyboard):
+        pass
+
+    def before_matrix_scan(self, keyboard):
+        pass
+
+    def before_hid_send(self, keyboard):
+        pass
+
+    def after_hid_send(self, keyboard):
+        pass
+
+    def on_powersave_enable(self, keyboard):
+        pass
+
+    def on_powersave_disable(self, keyboard):
+        pass
 
     def process_key(self, keyboard, key, is_pressed, int_coord):
         if is_pressed:
